@@ -1,0 +1,36 @@
+# python compiled files
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+*.egg
+
+# virtual environment
+venv/
+
+# ide files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# os files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# package output
+build/
+*.spec
+*.exe
+*.msi
+
+# temporary files
+*.log
+*.tmp
+*.temp
+
+# test generated files
+tests/files
