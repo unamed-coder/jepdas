@@ -1,8 +1,66 @@
+from dataclasses import dataclass, field
+import datetime
 import os
 import platform
 from pathlib import Path
 
+from typing import Optional
+
 BASE_DIR = Path(__file__).parent.parent
+
+
+@dataclass
+class Quantity:
+    value: int
+    unit: Optional[str] = None
+    unit_alias: Optional[str] = None
+
+    def __add__(self, other):
+        if self.value == 0:
+            return other
+        elif other.value == 0:
+            return self
+
+        if self.unit != other.unit:
+            raise ValueError("cannot add quantity with different unit")
+
+    def __sub__(self, other):
+        if self.value == 0:
+            return -other
+        elif other.value == 0:
+            return self
+
+        if self.unit != other.unit:
+            raise ValueError("cannot subtract quantity with different unit")
+
+        return Quantity(self.value - other.value, self.unit)
+
+    def __pos__(self):
+        return self
+
+    def __neg__(self):
+        return Quantity(-self.value, self.unit)
+
+
+@dataclass
+class Fee:
+    name: str
+    interval_start: datetime.date
+    interval_end: datetime.date
+    reading_start: Quantity
+    reading_end: Quantity
+    unit_price: Quantity
+    past_arrears: Quantity = Quantity(0)
+
+    reading_diff: Quantity = field(init=False)
+    amount_due: Quantity = field(init=False)
+
+    def __post_init__(self):
+        self.reading_diff = self.reading_end - self.reading_start
+        self.amount_due = Quantity(
+            self.reading_diff.value * self.unit_price.value + self.past_arrears.value,
+            self.unit_price.unit,
+        )
 
 
 def get_font_asset(font_name):
