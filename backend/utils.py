@@ -4,14 +4,14 @@ import os
 import platform
 from pathlib import Path
 
-from typing import Optional
+from typing import List, Optional
 
 BASE_DIR = Path(__file__).parent.parent
 
 
 @dataclass
 class Quantity:
-    value: int
+    value: float
     unit: Optional[str] = None
     unit_alias: Optional[str] = None
 
@@ -61,6 +61,17 @@ class Fee:
             self.reading_diff.value * self.unit_price.value + self.past_arrears.value,
             self.unit_price.unit,
         )
+
+
+@dataclass
+class Client:
+    name: str
+    unit_number: str
+    fees: List[Fee]
+    total: float = field(init=False)
+
+    def __post_init__(self):
+        self.total = sum(fee.amount_due.value for fee in self.fees)
 
 
 def get_font_asset(font_name):
