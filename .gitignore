@@ -33,4 +33,5 @@ build/
 *.temp
 
 # test generated files
+.pytest_cache
 tests/files

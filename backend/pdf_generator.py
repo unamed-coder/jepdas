@@ -1,3 +1,5 @@
+import datetime
+
 from fpdf import FPDF
 
 import backend.utils as utils
@@ -8,14 +10,26 @@ from typing import List
 
 class PDFGenerator:
     def __init__(self, primary_font="simfang.ttf", secondary_font="simhei.ttf"):
-        self.primary_font_dir = utils.get_system_font(primary_font)
-        self.secondary_font_dir = utils.get_system_font(secondary_font)
+        self.primary_font_dir = utils.get_font_asset(primary_font)
+        self.secondary_font_dir = utils.get_font_asset(secondary_font)
 
         self.__clients: List[Client] = []
 
-        self.pdf = FPDF(orientation="P", unit="mm", format="A4")
-        self.pdf.add_font(style="", fname=self.primary_font_dir)
-        self.pdf.add_font(style="", fname=self.secondary_font_dir)
+    def _fees_to_list(self, client: Client):
+        return [
+            [
+                fee.name,
+                f"{fee.interval_start.isoformat()}至{fee.interval_end.isoformat()}",
+                fee.reading_start,
+                fee.reading_end,
+                fee.reading_diff,
+                fee.unit_price,
+                fee.current_amount,
+                fee.past_arrears,
+                fee.amount_due,
+            ]
+            for fee in client.fees
+        ]
 
     def add_client(self, name, unit_number, fees):
         for client in self.__clients:
@@ -47,5 +61,45 @@ class PDFGenerator:
     def has_client(self, unit_number):
         return any(client.unit_number == unit_number for client in self.__clients)
 
-    def output(self, name, **kwargs):
-        self.pdf.output(name=name, **kwargs)
+    def output(
+        self,
+        output_dir,
+        expiration_date=None,
+        single_file=False,
+    ):
+        if not expiration_date:
+            expiration_date = datetime.date.today()
+
+        if single_file:
+            raise NotImplementedError
+        else:
+            for client in self.__clients:
+                fpdf = FPDF()
+
+                fpdf.add_font(fname=self.primary_font_dir)
+                fpdf.add_font(fname=self.secondary_font_dir)
+
+                fpdf.add_page()
+
+                # title
+                fpdf.set_font(self.primary_font_dir.stem)
+                fpdf.cell(
+                    w=0, text="物业服务缴费通知书"
+                )  # TODO: remove hard-encoded strings
+                fpdf.ln()
+
+                # content
+                fpdf.set_font(self.secondary_font_dir.stem)
+                fpdf.multi_cell(
+                    w=0,
+                    text="尊敬的客户：\n您好！感谢您一直以来对商场运营的支持与配合。截至{}年{}月{}日，您名下位于嘉信市广场的一期物业，已产生以下物业服务费。为确保项目物业服务的持续优质开展，也基于您应履行的法定义务，烦请您于受到本单之日起5日内，按照附件所列缴费方主缴清对应的款项。若您已付清费用，清忽略本通知并联系我司核对。".format(
+                        expiration_date.year, expiration_date.month, expiration_date.day
+                    ),
+                )
+
+                # table
+                client_table = self._fees_to_list(client)
+                with fpdf.table(client_table):
+                    pass
+
+                fpdf.output(output_dir)

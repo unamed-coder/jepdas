@@ -41,6 +41,9 @@ class Quantity:
     def __neg__(self):
         return Quantity(-self.value, self.unit)
 
+    def __repr__(self):
+        return f"{self.value}{self.unit}"
+
 
 @dataclass
 class Fee:
@@ -50,15 +53,19 @@ class Fee:
     reading_start: Quantity
     reading_end: Quantity
     unit_price: Quantity
-    past_arrears: Quantity = Quantity(0)
+    past_arrears: Quantity = field(default_factory=lambda: Quantity(0))
 
     reading_diff: Quantity = field(init=False)
+    current_amount: Quantity = field(init=False)
     amount_due: Quantity = field(init=False)
 
     def __post_init__(self):
         self.reading_diff = self.reading_end - self.reading_start
+        self.current_amount = Quantity(
+            self.reading_diff.value * self.unit_price.value, self.unit_price.unit
+        )
         self.amount_due = Quantity(
-            self.reading_diff.value * self.unit_price.value + self.past_arrears.value,
+            self.current_amount.value + self.past_arrears.value,
             self.unit_price.unit,
         )
 
