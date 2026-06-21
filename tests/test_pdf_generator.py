@@ -126,8 +126,12 @@ class TestPDFGenerator:
         ],
     )
     def test_output(self, client):
+        output_dir = (BASE_DIR / "tests" / "files" / client.unit_number).with_suffix(
+            ".pdf"
+        )
+
         gen = PDFGenerator()
-        output_dir = BASE_DIR / "tests" / "files" / client.unit_number
+        gen.add_client(client)
         gen.output(output_dir)
 
         assert output_dir.exists

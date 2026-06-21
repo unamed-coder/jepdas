@@ -20,24 +20,24 @@ class PDFGenerator:
             [
                 fee.name,
                 f"{fee.interval_start.isoformat()}至{fee.interval_end.isoformat()}",
-                fee.reading_start,
-                fee.reading_end,
-                fee.reading_diff,
-                fee.unit_price,
-                fee.current_amount,
-                fee.past_arrears,
-                fee.amount_due,
+                str(fee.reading_start),
+                str(fee.reading_end),
+                str(fee.reading_diff),
+                str(fee.unit_price),
+                str(fee.current_amount),
+                str(fee.past_arrears),
+                str(fee.amount_due),
             ]
             for fee in client.fees
         ]
 
-    def add_client(self, name, unit_number, fees):
+    def add_client(self, new_client: Client):
         for client in self.__clients:
-            if client.unit_number == unit_number:
+            if client.unit_number == new_client.unit_number:
                 raise ValueError(
-                    f"unit number '{unit_number}' is already assigned to another client"
+                    f"unit number '{new_client.unit_number}' is already assigned to another client"
                 )
-        self.__clients.append(Client(name, unit_number, fees))
+        self.__clients.append(new_client)
 
     def del_client(self, unit_number, suppress=False):
         client = next(
@@ -99,7 +99,7 @@ class PDFGenerator:
 
                 # table
                 client_table = self._fees_to_list(client)
-                with fpdf.table(client_table):
+                with fpdf.table(client_table, first_row_as_headings=False):
                     pass
 
                 fpdf.output(output_dir)
