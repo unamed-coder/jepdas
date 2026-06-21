@@ -42,7 +42,10 @@ class Quantity:
         return Quantity(-self.value, self.unit)
 
     def __repr__(self):
-        return f"{self.value}{self.unit}"
+        if self.unit:
+            return f"{self.value}{self.unit}"
+        else:
+            return f"{self.value}"
 
 
 @dataclass

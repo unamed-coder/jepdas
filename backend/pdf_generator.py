@@ -74,7 +74,7 @@ class PDFGenerator:
             raise NotImplementedError
         else:
             for client in self.__clients:
-                fpdf = FPDF()
+                fpdf = FPDF(orientation="L")
 
                 fpdf.add_font(fname=self.primary_font_dir)
                 fpdf.add_font(fname=self.secondary_font_dir)
@@ -82,23 +82,38 @@ class PDFGenerator:
                 fpdf.add_page()
 
                 # title
-                fpdf.set_font(self.primary_font_dir.stem)
+                fpdf.set_font(self.primary_font_dir.stem, size=20)
                 fpdf.cell(
-                    w=0, text="物业服务缴费通知书"
+                    w=0, h=20, text="物业服务缴费通知书", align="C"
                 )  # TODO: remove hard-encoded strings
                 fpdf.ln()
 
                 # content
-                fpdf.set_font(self.secondary_font_dir.stem)
+                fpdf.set_font(self.secondary_font_dir.stem, size=13)
                 fpdf.multi_cell(
                     w=0,
                     text="尊敬的客户：\n您好！感谢您一直以来对商场运营的支持与配合。截至{}年{}月{}日，您名下位于嘉信市广场的一期物业，已产生以下物业服务费。为确保项目物业服务的持续优质开展，也基于您应履行的法定义务，烦请您于受到本单之日起5日内，按照附件所列缴费方主缴清对应的款项。若您已付清费用，清忽略本通知并联系我司核对。".format(
                         expiration_date.year, expiration_date.month, expiration_date.day
                     ),
-                )
+                )  # TODO: no hard-encoded
+                fpdf.ln()
 
                 # table
                 client_table = self._fees_to_list(client)
+                client_table.insert(
+                    0,
+                    [
+                        "费用项目",
+                        "费用区间",
+                        "上次读数",
+                        "本次读数",
+                        "用量",
+                        "单价",
+                        "本期费用",
+                        "往期欠数",
+                        "应缴金额",
+                    ],
+                )  # TODO: no hard-encoded
                 with fpdf.table(client_table, first_row_as_headings=False):
                     pass
 
