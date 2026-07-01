@@ -84,8 +84,13 @@ class Client:
         self.total = sum(fee.amount_due.value for fee in self.fees)
 
 
-def get_font_asset(font_name):
-    return BASE_DIR / "assets" / "fonts" / font_name
+def get_font_asset(font_name, font_type=None):
+    if font_type == "B":
+        return BASE_DIR / "assets" / "fonts" / font_name / f"{font_name}-Bold.otf"
+    elif font_type is None:
+        return BASE_DIR / "assets" / "fonts" / font_name / f"{font_name}-Regular.otf"
+    else:
+        raise ValueError
 
 
 def get_system_font(font_name):
