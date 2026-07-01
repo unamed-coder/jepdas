@@ -1,2 +1,6 @@
-fpdf2>=2.8.7
+# Commit contains upstream fix not yet available in a PyPI release
+# Issue #1874: Incorrect rendering of symbols using OpenType font (https://github.com/py-pdf/fpdf2/issues/1874)
+# TODO: switch to PyPI version after >=2.8.8
+fpdf2 @ git+https://github.com/py-pdf/fpdf2.git@b6ec7f644ea55ab822651a2cbda9bd4392ebd911
 pywebview>=6.2.1
+pytest>=9.1.1
