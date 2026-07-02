@@ -1,21 +1,54 @@
+from __future__ import annotations
 from dataclasses import dataclass, field
 import datetime
 import os
 import platform
 from pathlib import Path
 
-from typing import List, Optional
+from typing import List, Optional, Self
 
 BASE_DIR = Path(__file__).parent.parent
 
 
-@dataclass
+@dataclass(frozen=True)
 class Quantity:
+    """
+    A simple quantity with a numerical value and an optional unit.
+
+    Support addition and substraction as well as unary positive and negative operations, requiring the units on both sides of the operation to be consistent. Values of zero are regarded as unit-independent.
+
+    Args & attributes:
+        value: The numerical magnitude.
+        unit: The unit symbol.
+        unit_alias: The unit alias.
+
+    Examples:
+    >>> a = Quantity("13", "USD", "$")
+    >>> b = Quantity("4.5", "USD", "$")
+    >>> c = a + b
+    >>> c.value, c.unit
+    (17.5, 'USD')
+    >>> c
+    17.5USD
+    >>> -c
+    -17.5USD
+    """
+
     value: float
     unit: Optional[str] = None
     unit_alias: Optional[str] = None
 
-    def __add__(self, other):
+    def __add__(self, other: Quantity) -> Quantity:
+        """
+        Add another Quantity to this one.
+
+        Args:
+            other: The quantity to add.
+        """
+        if not isinstance(other, Quantity):
+            return NotImplemented
+
+        # Zero is unit-agnostic; no unit check required.
         if self.value == 0:
             return other
         elif other.value == 0:
@@ -24,7 +57,19 @@ class Quantity:
         if self.unit != other.unit:
             raise ValueError("cannot add quantity with different unit")
 
-    def __sub__(self, other):
+        return Quantity(self.value + other.value, self.unit)
+
+    def __sub__(self, other: Quantity) -> Quantity:
+        """
+        Subtract another Quantity to this one.
+
+        Args:
+            other: The quantity to subtract
+        """
+        if not isinstance(other, Quantity):
+            return NotImplemented
+
+        # Zero is unit-agnostic; no unit check required.
         if self.value == 0:
             return -other
         elif other.value == 0:
@@ -35,13 +80,22 @@ class Quantity:
 
         return Quantity(self.value - other.value, self.unit)
 
-    def __pos__(self):
+    def __pos__(self) -> Self:
+        """
+        Return the quantity unchanged.
+        """
         return self
 
-    def __neg__(self):
-        return Quantity(-self.value, self.unit)
+    def __neg__(self) -> Self:
+        """
+        Return the additive inverse of the quantity.
+        """
+        return self.__class__(-self.value, self.unit)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
+        """
+        Return an unambiguous string representation of the quantity.
+        """
         if self.unit:
             return f"{self.value}{self.unit}"
         else:
