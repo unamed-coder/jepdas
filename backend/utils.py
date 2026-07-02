@@ -104,6 +104,13 @@ class Quantity:
 
 @dataclass
 class Fee:
+    """
+    Single fee item.
+
+    Include the meter reading interval, unit price, current period amount, and total receivables.
+    All monetary fields share the same currency unit.
+    """
+
     name: str
     interval_start: datetime.date
     interval_end: datetime.date
@@ -116,7 +123,7 @@ class Fee:
     current_amount: Quantity = field(init=False)
     amount_due: Quantity = field(init=False)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.reading_diff = self.reading_end - self.reading_start
         self.current_amount = Quantity(
             self.reading_diff.value * self.unit_price.value, self.unit_price.unit
@@ -129,6 +136,12 @@ class Fee:
 
 @dataclass
 class Client:
+    """
+    Single client item.
+
+    Include the name, unit number, fee items and total receivables.
+    """
+
     name: str
     unit_number: str
     fees: List[Fee]
