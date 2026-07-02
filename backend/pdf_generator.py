@@ -8,6 +8,7 @@ from backend.utils import Fee, Client
 from typing import List, Optional
 
 
+# TODO: remove ALL hard-encoded strings
 class PDFGenerator:
     """
     A batch payment notice PDF generator.
@@ -122,19 +123,24 @@ class PDFGenerator:
 
                 # title
                 fpdf.set_font(self.primary_font_class_name, size=20)
-                fpdf.cell(
-                    w=0, h=20, text="物业服务缴费通知书", align="C"
-                )  # TODO: remove hard-encoded strings
+                fpdf.cell(w=0, h=20, text="物业服务缴费通知书", align="C")
                 fpdf.ln()
 
-                # content
+                # body
                 fpdf.set_font(self.secondary_font_class_name, size=13)
                 fpdf.multi_cell(
                     w=0,
                     text="尊敬的客户：\n您好！感谢您一直以来对商场运营的支持与配合。截至{}年{}月{}日，您名下位于嘉信市广场的一期物业，已产生以下物业服务费。为确保项目物业服务的持续优质开展，也基于您应履行的法定义务，烦请您于受到本单之日起5日内，按照附件所列缴费方主缴清对应的款项。若您已付清费用，清忽略本通知并联系我司核对。".format(
                         expiration_date.year, expiration_date.month, expiration_date.day
                     ),
-                )  # TODO: no hard-encoded
+                )
+                fpdf.ln()
+                fpdf.cell(w=0, text="佛山金思远商业管理责任有限公司", align="R")
+                fpdf.ln()
+                today = datetime.date.today()
+                fpdf.cell(
+                    w=0, text=f"{today.year}年{today.month}月{today.day}日", align="R"
+                )
                 fpdf.ln()
 
                 # table
@@ -152,8 +158,27 @@ class PDFGenerator:
                         "往期欠数",
                         "应缴金额",
                     ],
-                )  # TODO: no hard-encoded
+                )
                 with fpdf.table(client_table):
                     pass
+                fpdf.ln()
+
+                # matters need attention
+                fpdf.set_font(self.secondary_font_class_name, style="B")
+                fpdf.cell(w=0, text="缴费方式及注意事项")
+                fpdf.ln()
+                fpdf.set_font(self.secondary_font_class_name)
+                fpdf.cell(
+                    w=0,
+                    text="银行汇款：将上述款项汇入以下的银行账户，并注明姓名与单元编号。",
+                )
+                fpdf.ln()
+                fpdf.set_font(self.secondary_font_class_name, style="B")
+                fpdf.cell(w=0, text="户名：佛山金思远商业管理责任有限公司；")
+                fpdf.ln()
+                fpdf.cell(w=0, text="开户行：民生银行佛山分行顺德支行；")
+                fpdf.ln()
+                fpdf.cell(w=0, text="账号：677779777")
+                fpdf.ln()
 
                 fpdf.output(output_dir)
