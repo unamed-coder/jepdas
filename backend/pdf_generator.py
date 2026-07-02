@@ -5,11 +5,15 @@ from fpdf import FPDF
 import backend.utils as utils
 from backend.utils import Fee, Client
 
-from typing import List
+from typing import List, Optional
 
 
 class PDFGenerator:
-    def __init__(self):
+    """
+    A batch payment notice PDF generator.
+    """
+
+    def __init__(self) -> None:
         self.primary_font_dir = utils.get_font_asset("SourceHanSerifCN")
         self.primary_bold_font_dir = utils.get_font_asset("SourceHanSerifCN", "B")
         self.primary_font_class_name = "SHSerif"
@@ -20,7 +24,7 @@ class PDFGenerator:
 
         self.__clients: List[Client] = []
 
-    def _fees_to_list(self, client: Client):
+    def _fees_to_list(self, client: Client) -> List[List[str]]:
         return [
             [
                 fee.name,
@@ -36,7 +40,10 @@ class PDFGenerator:
             for fee in client.fees
         ]
 
-    def add_client(self, new_client: Client):
+    def add_client(self, new_client: Client) -> None:
+        """
+        Add a client item to the end.
+        """
         for client in self.__clients:
             if client.unit_number == new_client.unit_number:
                 raise ValueError(
@@ -44,7 +51,10 @@ class PDFGenerator:
                 )
         self.__clients.append(new_client)
 
-    def del_client(self, unit_number, suppress=False):
+    def del_client(self, unit_number: str) -> bool:
+        """
+        Delete a client with specific unit number.
+        """
         client = next(
             (client for client in self.__clients if client.unit_number == unit_number),
             None,
@@ -52,26 +62,38 @@ class PDFGenerator:
         if client:
             self.__clients.remove(client)
             return True
-        elif not suppress:
-            raise KeyError(f"{unit_number} does not exist")
         else:
             return False
 
-    def get_client(self, unit_number):
+    def get_client(self, unit_number: str) -> Optional[Client]:
+        """
+        Get a client with specific unit number.
+        """
         return next(
             (client for client in self.__clients if client.unit_number == unit_number),
             None,
         )
 
-    def has_client(self, unit_number):
+    def has_client(self, unit_number: str) -> bool:
+        """
+        Check whether a client with the given unit number exists.
+        """
         return any(client.unit_number == unit_number for client in self.__clients)
 
     def output(
         self,
-        output_dir,
-        expiration_date=None,
-        single_file=False,
-    ):
+        output_dir: str,
+        expiration_date: Optional[datetime.date] = None,
+        single_file: bool = False,
+    ) -> None:
+        """
+        Output payment notices.
+
+        Args:
+            output_dir: the directory to output.
+            expiration_date: the expiration date in formatted strings. If not provided, use today.
+            single_file: merge multiple payment notices into a single PDF file.
+        """
         if not expiration_date:
             expiration_date = datetime.date.today()
 
