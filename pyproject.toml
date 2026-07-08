@@ -1,0 +1,10 @@
+[project]
+name = "jepdas"
+version = "0.1.0"
+description = "Just Enough Property management Data Analysis System"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
