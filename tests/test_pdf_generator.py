@@ -1,6 +1,7 @@
 import datetime
 from pathlib import Path
 import sys
+import tempfile
 
 BASE_DIR = Path(__file__).parent.parent
 sys.path.insert(0, str(BASE_DIR))
@@ -80,6 +81,12 @@ LARGE_SCALE_SUPERMARKET = Client(
 )
 
 
+@pytest.fixture
+def temp_dir():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        yield tmpdir
+
+
 class TestPDFGenerator:
     @pytest.mark.parametrize(
         "client,expected_len",
@@ -104,13 +111,57 @@ class TestPDFGenerator:
             pytest.param(LARGE_SCALE_SUPERMARKET),
         ],
     )
-    def test_output(self, client):
-        output_dir = (BASE_DIR / "tests" / "files" / client.unit_number).with_suffix(
-            ".pdf"
-        )
+    def test_output(self, client, temp_dir):
+        output_dir = (Path(temp_dir) / client.unit_number).with_suffix(".pdf")
 
         gen = PDFGenerator()
         gen.add_client(client)
         gen.output(output_dir)
 
-        assert output_dir.exists
+        assert output_dir.exists()
+
+    def test_add_client(self):
+        gen = PDFGenerator()
+        gen.add_client(MEDIUM_SIZED_RESTAURANT)
+
+        assert len(gen._clients) == 1
+        assert isinstance(gen._clients[0], Client)
+
+        assert gen._clients[0].name == "A medium-sized restaurant"
+        assert gen._clients[0].unit_number == "A501"
+        assert len(gen._clients[0].fees) == 1
+
+    def test_del_client(self):
+        gen = PDFGenerator()
+        gen.add_client(SMALL_SIZED_INTERNET_BAR)
+        gen.del_client(SMALL_SIZED_INTERNET_BAR.unit_number)
+
+        assert len(gen._clients) == 0
+        with pytest.raises(IndexError):
+            gen._clients[0]
+
+    def test_get_client(self):
+        gen = PDFGenerator()
+        gen.add_client(SMALL_SIZED_INTERNET_BAR)
+        got_client = gen.get_client(SMALL_SIZED_INTERNET_BAR.unit_number)
+        no_client = gen.get_client("A000")
+
+        assert got_client is not None
+        assert got_client.name == SMALL_SIZED_INTERNET_BAR.name
+        assert got_client.unit_number == SMALL_SIZED_INTERNET_BAR.unit_number
+        assert got_client.fees[0].name == SMALL_SIZED_INTERNET_BAR.fees[0].name
+        assert (
+            got_client.fees[0].interval_start
+            == SMALL_SIZED_INTERNET_BAR.fees[0].interval_start
+        )
+
+        assert no_client is None
+        with pytest.raises(AttributeError):
+            no_client.total  # pyright: ignore[reportAttributeAccessIssue]
+
+    def test_has_client(self):
+        gen = PDFGenerator()
+        gen.add_client(LARGE_SCALE_SUPERMARKET)
+
+        assert gen.has_client(LARGE_SCALE_SUPERMARKET.unit_number)
+        assert not gen.has_client(SMALL_SIZED_INTERNET_BAR.unit_number)

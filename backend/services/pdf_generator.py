@@ -28,7 +28,7 @@ class PDFGenerator:
         self.secondary_bold_font_dir = utils.get_font_asset("SourceHanSansSC", "B")
         self.secondary_font_class_name = "SHSans"
 
-        self.__clients: List[Client] = []
+        self._clients: List[Client] = []
 
     def _fees_to_list(self, client: Client) -> List[List[str]]:
         return [
@@ -50,23 +50,23 @@ class PDFGenerator:
         """
         Add a client item to the end.
         """
-        for client in self.__clients:
+        for client in self._clients:
             if client.unit_number == new_client.unit_number:
                 raise ValueError(
                     f"unit number '{new_client.unit_number}' is already assigned to another client"
                 )
-        self.__clients.append(new_client)
+        self._clients.append(new_client)
 
     def del_client(self, unit_number: str) -> bool:
         """
         Delete a client with specific unit number.
         """
         client = next(
-            (client for client in self.__clients if client.unit_number == unit_number),
+            (client for client in self._clients if client.unit_number == unit_number),
             None,
         )
         if client:
-            self.__clients.remove(client)
+            self._clients.remove(client)
             return True
         else:
             return False
@@ -76,7 +76,7 @@ class PDFGenerator:
         Get a client with specific unit number.
         """
         return next(
-            (client for client in self.__clients if client.unit_number == unit_number),
+            (client for client in self._clients if client.unit_number == unit_number),
             None,
         )
 
@@ -84,7 +84,7 @@ class PDFGenerator:
         """
         Check whether a client with the given unit number exists.
         """
-        return any(client.unit_number == unit_number for client in self.__clients)
+        return any(client.unit_number == unit_number for client in self._clients)
 
     def output(
         self,
@@ -106,7 +106,7 @@ class PDFGenerator:
         if single_file:
             raise NotImplementedError
         else:
-            for client in self.__clients:
+            for client in self._clients:
                 fpdf = FPDF(orientation="L")
 
                 fpdf.add_font(self.primary_font_class_name, fname=self.primary_font_dir)
