@@ -4,7 +4,7 @@ import sys
 BASE_DIR = Path(__file__).parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
-from backend.utils import *
+from backend.services.utils import *
 
 
 def test_get_font_assets():

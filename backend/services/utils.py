@@ -7,7 +7,7 @@ from pathlib import Path
 
 from typing import List, Optional, Self
 
-BASE_DIR = Path(__file__).parent.parent
+BASE_DIR = Path(__file__).parent.parent.parent
 
 
 @dataclass(frozen=True)
@@ -34,7 +34,7 @@ class Quantity:
     -17.5USD
     """
 
-    value: float
+    value: float  # FIXME: precision issue due to IEEE 754
     unit: Optional[str] = None
     unit_alias: Optional[str] = None
 
@@ -96,8 +96,8 @@ class Quantity:
         """
         Return an unambiguous string representation of the quantity.
         """
-        if self.unit:
-            return f"{self.value}{self.unit}"
+        if self.unit_alias:
+            return f"{self.value}{self.unit_alias}"
         else:
             return f"{self.value}"
 

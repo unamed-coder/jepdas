@@ -1,5 +1,3 @@
-import pytest
-
 import datetime
 from pathlib import Path
 import sys
@@ -7,74 +5,76 @@ import sys
 BASE_DIR = Path(__file__).parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
-from backend.pdf_generator import PDFGenerator
-from backend.utils import Fee, Client, Quantity
+import pytest
 
-CLIENT_CASE_1 = Client(
-    "dummy",
-    "Unit 1",
+from backend.services.pdf_generator import PDFGenerator
+from backend.services.utils import Fee, Client, Quantity
+
+MEDIUM_SIZED_RESTAURANT = Client(
+    "A medium-sized restaurant",
+    "A501",
     [
         Fee(
-            "真的费",
+            "Water bill",
             datetime.date(2026, 5, 14),
-            datetime.date(2026, 5, 16),
-            Quantity(150, "t"),
-            Quantity(160, "t"),
-            Quantity(2, "CNY"),
+            datetime.date(2026, 6, 14),
+            Quantity(150, "t"),  # reading_diff = 230
+            Quantity(380, "t"),
+            Quantity(6, "CNY"),
         )
     ],
 )
 
-CLIENT_CASE_2 = Client(
-    "dummy",
-    "Unit 2",
+SMALL_SIZED_INTERNET_BAR = Client(
+    "A small-sized internet bar",
+    "A407",
     [
         Fee(
-            "水费",
+            "Water bill",
             datetime.date(2026, 5, 1),
             datetime.date(2025, 6, 1),
-            Quantity(135, "m\u00b3"),
-            Quantity(167, "m\u00b3"),
-            Quantity(3, "元"),
+            Quantity(156, "m\u00b3"),  # reading_diff = 15m³
+            Quantity(171, "m\u00b3"),
+            Quantity(4.19, "CNY"),  # current_amount = 62.85CNY
         ),
         Fee(
-            "电费",
+            "Electricity bill",
             datetime.date(2026, 5, 1),
             datetime.date(2025, 6, 1),
-            Quantity(14.53, "kW·h"),
-            Quantity(104.39, "kW·h"),
-            Quantity(0.3, "元"),
+            Quantity(13605, "kW·h"),  # reading_diff = 9912kW·h
+            Quantity(23517, "kW·h"),
+            Quantity(0.93, "CNY"),  # current_amount = 9218.16CNY
         ),
     ],
 )
 
-CLIENT_CASE_3 = Client(
-    "dummy",
-    "Unit 3",
+LARGE_SCALE_SUPERMARKET = Client(
+    "A large-scale supermarket",
+    "B302",
     [
         Fee(
-            "窝囊费",
-            datetime.date(1921, 7, 23),
-            datetime.date(1949, 10, 1),
-            Quantity(114, "个", "PCS"),
-            Quantity(514, "个", "PCS"),
-            Quantity(67, "个", "PCS"),
+            "Electricity bill",
+            datetime.date(2027, 3, 3),
+            datetime.date(2027, 4, 1),
+            Quantity(1288347.1, "kilowatt-hour", "kW·h"),  # reading_diff = 431430.2kW·h
+            Quantity(1719777.3, "kilowatt-hour", "kW·h"),
+            Quantity(1.0, unit_alias="CNY/kW·h"),  # current_amount = 431430.2CNY
         ),
         Fee(
-            "样例费",
-            datetime.date(1921, 7, 23),
-            datetime.date(1949, 10, 1),
-            Quantity(4.5, "个", "PCS"),
-            Quantity(59, "个", "PCS"),
-            Quantity(0.1, "个", "PCS"),
+            "Water bill",
+            datetime.date(2027, 3, 3),
+            datetime.date(2027, 4, 1),
+            Quantity(3909, "cubic metre", "m\u00b3"),  # reading_diff = 1001.45
+            Quantity(4910.45, "cubic metre", "m\u00b3"),
+            Quantity(4, unit_alias="CNY/m\u00b3"),  # current_amount = 19641.8
         ),
         Fee(
-            "Sample Fee",
-            datetime.date(1921, 7, 23),
-            datetime.date(1949, 10, 1),
-            Quantity(101, "USD", "$"),
-            Quantity(123, "USD", "$"),
-            Quantity(1, "USD", "$"),
+            "Gas bill",
+            datetime.date(2027, 3, 3),
+            datetime.date(2027, 4, 1),
+            Quantity(1834.91, "cubic metre", "m\u00b3"),  # reading_diff = 515
+            Quantity(2349.91, "cubic metre", "m\u00b3"),
+            Quantity(5, unit_alias="￥/m\u00b3"),  # current_amount = 2575
         ),
     ],
 )
@@ -84,21 +84,9 @@ class TestPDFGenerator:
     @pytest.mark.parametrize(
         "client,expected_len",
         [
-            pytest.param(
-                CLIENT_CASE_1,
-                1,
-                id="simple verification",
-            ),
-            pytest.param(
-                CLIENT_CASE_2,
-                2,
-                id="float and int fees",
-            ),
-            pytest.param(
-                CLIENT_CASE_3,
-                3,
-                id="3 fees",
-            ),
+            pytest.param(MEDIUM_SIZED_RESTAURANT, 1),
+            pytest.param(SMALL_SIZED_INTERNET_BAR, 2),
+            pytest.param(LARGE_SCALE_SUPERMARKET, 3),
         ],
     )
     def test_fees_to_list(self, client, expected_len):
@@ -111,18 +99,9 @@ class TestPDFGenerator:
     @pytest.mark.parametrize(
         "client",
         [
-            pytest.param(
-                CLIENT_CASE_1,
-                id="simple verification",
-            ),
-            pytest.param(
-                CLIENT_CASE_2,
-                id="float and int fees",
-            ),
-            pytest.param(
-                CLIENT_CASE_3,
-                id="3 fees",
-            ),
+            pytest.param(MEDIUM_SIZED_RESTAURANT),
+            pytest.param(SMALL_SIZED_INTERNET_BAR),
+            pytest.param(LARGE_SCALE_SUPERMARKET),
         ],
     )
     def test_output(self, client):

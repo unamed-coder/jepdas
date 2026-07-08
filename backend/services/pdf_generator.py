@@ -1,9 +1,14 @@
 import datetime
+from pathlib import Path
+import sys
+
+BASE_DIR = Path(__file__).parent.parent
+sys.path.insert(0, str(BASE_DIR))
 
 from fpdf import FPDF
 
-import backend.utils as utils
-from backend.utils import Fee, Client
+import services.utils as utils
+from services.utils import Fee, Client
 
 from typing import List, Optional
 
