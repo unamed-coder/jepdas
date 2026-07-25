@@ -57,7 +57,7 @@ class Quantity:
         if self.unit != other.unit:
             raise ValueError("cannot add quantity with different unit")
 
-        return Quantity(self.value + other.value, self.unit)
+        return Quantity(self.value + other.value, self.unit, self.unit_alias)
 
     def __sub__(self, other: Quantity) -> Quantity:
         """
@@ -78,7 +78,7 @@ class Quantity:
         if self.unit != other.unit:
             raise ValueError("cannot subtract quantity with different unit")
 
-        return Quantity(self.value - other.value, self.unit)
+        return Quantity(self.value - other.value, self.unit, self.unit_alias)
 
     def __pos__(self) -> Self:
         """
@@ -90,7 +90,7 @@ class Quantity:
         """
         Return the additive inverse of the quantity.
         """
-        return self.__class__(-self.value, self.unit)
+        return self.__class__(-self.value, self.unit, self.unit_alias)
 
     def __repr__(self) -> str:
         """
